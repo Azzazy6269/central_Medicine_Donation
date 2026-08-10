@@ -1,0 +1,17 @@
+**System Architecture & Security**
+* Initiated the project and install some packages for logging and security
+
+* Use Helmet to add security headers to the server to prevent attacks like Cross-Site Scripting (XSS), Clickjacking and others
+
+* Use the CORS package to specify who can access the APIs
+
+* Use Morgan package to show requests details
+
+* Use XSS package to prevent cross site scripting
+
+* Vulnerability to HTTP Parameter Pollution - HPP
+
+* ErrorHandler and httpError
+It distinguishs between different cases like whether it's development or production and whether it's operational error or not. It sends specific error structure in response and print suitable data in terminal depends on the cases. for example: 
+in development it logs all errors in console and add error.stack to the error but in production we log only errors with statusCode > 500
+

@@ -5,6 +5,9 @@ const morgan = require('morgan');
 const { xss } = require('express-xss-sanitizer');
 const hpp = require('hpp');
 
+const errorHandler = require('./middleware/errorHandler');
+const HttpError = require('./utils/httpError');
+
 const app = express();
 
 app.use(helmet.default());
