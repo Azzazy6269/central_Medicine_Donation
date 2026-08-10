@@ -7,10 +7,11 @@ const hpp = require('hpp');
 
 const errorHandler = require('./middlewares/errorHandler');
 const HttpError = require('./utils/httpError');
-const ratelimiter = require('./middlewares/rateLimiter');
+const limiter = require('./middlewares/rateLimiter');
 
 const app = express();
 
+app.use(limiter)
 app.use(helmet.default());
 //console.log(typeof helmet);
 //console.log(helmet);
@@ -34,6 +35,7 @@ app.use(hpp());
 app.use((req, res, next) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 });
+app.use(errorHandler);
 
 module.exports = app;
 

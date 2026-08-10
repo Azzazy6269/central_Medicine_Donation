@@ -15,4 +15,6 @@
 It distinguishs between different cases like whether it's development or production and whether it's operational error or not. It sends specific error structure in response and print suitable data in terminal depends on the cases. for example: 
 in development it logs all errors in console and add error.stack to the error but in production we log only errors with statusCode > 500
 
-* Implemented rateLimiter to prevent attacks like DOS and DDOS
+* Implemented rateLimiter to prevent attacks like DOS and DDOS using `express-rate-limit`
+
+* Used ESlint and jsconfig to discover undefined Variables, unused Var, wrong num of params and formatting bugs

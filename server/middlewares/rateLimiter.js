@@ -1,8 +1,10 @@
 const rateLimit = require('express-rate-limit');
 
-const rateLimiter = rateLimit({
+const limiter = rateLimit.default || rateLimit;
+
+const rateLimiter = limiter({
   windowMs: 15 * 60 * 1000,
-  limit: 100,
+  limit: 2,
   standardHeaders: true,
   legacyHeaders: false,
 
