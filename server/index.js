@@ -5,8 +5,9 @@ const morgan = require('morgan');
 const { xss } = require('express-xss-sanitizer');
 const hpp = require('hpp');
 
-const errorHandler = require('./middleware/errorHandler');
+const errorHandler = require('./middlewares/errorHandler');
 const HttpError = require('./utils/httpError');
+const ratelimiter = require('./middlewares/rateLimiter');
 
 const app = express();
 
