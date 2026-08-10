@@ -38,14 +38,3 @@ app.use((req, res, next) => {
 app.use(errorHandler);
 
 module.exports = app;
-
-
-const dotenv = require('dotenv');
-dotenv.config();
-
-
-const PORT = process.env.PORT || 1234;
-
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});

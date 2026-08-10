@@ -1,5 +1,3 @@
-const HttpError = require('../utils/httpError');
-
 function errorHandler(error, req, res, next) {
   const isOperational = error.isOperational;
   const isDev = process.env.NODE_ENV === 'development';
