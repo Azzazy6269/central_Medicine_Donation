@@ -1,0 +1,14 @@
+model AllocationLog {
+  id                String   @id @default(uuid())
+  requestId         String   @map("request_id")
+  stockId           String   @map("stock_id")
+  allocatedQuantity Int      @map("allocated_quantity")
+  distanceKm        Float    @map("distance_km")
+  allocatedAt       DateTime @default(now()) @map("allocated_at")
+
+  // Relations
+  request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  stock   Stock   @relation(fields: [stockId], references: [id], onDelete: Cascade)
+
+  @@map("allocation_logs")
+}

@@ -1,0 +1,17 @@
+model Stock {
+  id                  String             @id @default(uuid())
+  donationId          String             @unique @map("donation_id")
+  medicineName        String             @map("medicine_name")
+  dosage              String
+  availableQuantity   Int                @map("available_quantity")
+  expirationDate      DateTime           @map("expiration_date")
+  storageRequirements StorageRequirement @map("storage_requirements")
+  city                String
+  createdAt           DateTime           @default(now()) @map("created_at")
+
+  // Relations
+  donation       Donation        @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  allocationLogs AllocationLog[]
+
+  @@map("stocks")
+}

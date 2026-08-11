@@ -1,0 +1,31 @@
+enum DonationStatus {
+  ACCEPTED
+  REJECTED
+}
+
+enum StorageRequirement {
+  ROOM_TEMP
+  REFRIGERATED
+}
+
+model Donation {
+  id                 String             @id @default(uuid())
+  donorId            String             @map("donor_id")
+  medicineName       String             @map("medicine_name")
+  dosage             String
+  quantity           Int
+  expirationDate     DateTime           @map("expiration_date")
+  isOpened           Boolean            @map("is_opened")
+  storageConditionOk Boolean            @map("storage_condition_ok")
+  storageRequirement StorageRequirement @map("storage_requirement")
+  centerCity         String             @map("center_city")
+  status             DonationStatus
+  rejectionReason    String?            @map("rejection_reason")
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  // Relations
+  donor User   @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  stock Stock?
+
+  @@map("donations")
+}

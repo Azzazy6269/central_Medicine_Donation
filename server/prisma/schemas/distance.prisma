@@ -1,0 +1,9 @@
+model DistanceMatrix {
+  id         String @id @default(uuid())
+  fromCity   String @map("from_city")
+  toCity     String @map("to_city")
+  distanceKm Float  @map("distance_km")
+
+  @@unique([fromCity, toCity])
+  @@map("distance_matrix")
+}

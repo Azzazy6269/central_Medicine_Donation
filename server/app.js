@@ -13,10 +13,6 @@ const app = express();
 
 app.use(limiter)
 app.use(helmet.default());
-//console.log(typeof helmet);
-//console.log(helmet);
-//console.log(helmet.default);
-//console.log(typeof helmet.default);
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
 
 if (process.env.NODE_ENV === 'development') {
@@ -36,5 +32,6 @@ app.use((req, res, next) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 });
 app.use(errorHandler);
+
 
 module.exports = app;

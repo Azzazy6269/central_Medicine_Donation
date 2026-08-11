@@ -1,0 +1,28 @@
+enum PatientStatus {
+  EMERGENCY
+  ROUTINE
+}
+
+enum RequestStatus {
+  PENDING
+  FULFILLED
+  PARTIALLY_FULFILLED
+  REJECTED
+}
+
+model Request {
+  id                String        @id @default(uuid())
+  hospitalId        String        @map("hospital_id")
+  medicineName      String        @map("medicine_name")
+  requestedQuantity Int           @map("requested_quantity")
+  patientStatus     PatientStatus @map("patient_status")
+  hospitalCity      String        @map("hospital_city")
+  status            RequestStatus @default(PENDING)
+  createdAt         DateTime      @default(now()) @map("created_at")
+
+  // Relations
+  hospital       User            @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  allocationLogs AllocationLog[]
+
+  @@map("requests")
+}

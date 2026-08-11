@@ -1,0 +1,22 @@
+enum Role {
+  ADMIN
+  DONOR
+  HOSPITAL
+}
+
+model User {
+  id         String   @id @default(uuid())
+  nationalId String?  @unique @map("national_id")
+  name       String
+  email      String   @unique
+  password   String
+  city       String
+  role       Role     @default(DONOR)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  donations Donation[]
+  requests  Request[]
+
+  @@map("users")
+}
