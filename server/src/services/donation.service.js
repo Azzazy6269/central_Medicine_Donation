@@ -1,6 +1,6 @@
-const { prisma } = require('../config/db');
+const { prisma } = require('../../config/db');
 const emailService = require('./email.service');
-const HttpError = require('../utils/httpError');
+const HttpError = require('../../utils/httpError');
 
 class DonationService {
   async createDonation(donorId, data) {

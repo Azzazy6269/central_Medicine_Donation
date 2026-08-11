@@ -15,7 +15,7 @@ class EmailService {
 
   async sendEmail({ toEmail, subject, html }) {
     if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-      console.log(`Email sent to ${toEmail} with subject: ${subject}`);
+      console.log(`failed to send Email to ${toEmail} with subject: ${subject}`);
       return;
     }
 
@@ -30,11 +30,6 @@ class EmailService {
   }
 
   async sendRejectionEmail({ toEmail, donorName, medicineName, reasons }) {
-    if (!process.env.EMAIL_USER) {
-      console.log(`[Rejection email sent to ${toEmail} for medicine: ${medicineName}`);
-      return;
-    }
-
       const html =`
         <h3>Hello ${donorName},</h3>
         <p>Thank you for submitting a donation for <strong>${medicineName}</strong>.</p>
