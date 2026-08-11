@@ -4,6 +4,9 @@ const cors = require('cors');
 const morgan = require('morgan');
 const { xss } = require('express-xss-sanitizer');
 const hpp = require('hpp');
+const authRoutes = require('./routes/auth.route');
+const adminRoutes = require('./routes/admin.route');
+
 
 const errorHandler = require('./middlewares/errorHandler');
 const HttpError = require('./utils/httpError');
@@ -28,6 +31,8 @@ app.use(express.json());
 app.use(xss());
 app.use(hpp());
 
+app.use('/api/auth', authRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use((req, res, next) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));
