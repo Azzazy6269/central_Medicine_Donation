@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { prisma } = require('../config/db');
-const HttpError = require('../utils/httpError');
+const { prisma } = require('../../config/db');
+const HttpError = require('../../utils/httpError');
 
 function generateToken(userId, role) {
   return jwt.sign(

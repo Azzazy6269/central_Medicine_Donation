@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
-const { prisma } = require('../config/db');
-const HttpError = require('../utils/httpError');
+const { prisma } = require('../../config/db');
+const HttpError = require('../../utils/httpError');
 
 class AdminService {
   async createAdmin(data) {

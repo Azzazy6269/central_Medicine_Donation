@@ -1,4 +1,4 @@
-const HttpError = require('../utils/httpError');
+const HttpError = require('../../utils/httpError');
 
 function validate(schema) {
   return (req, res, next) => {

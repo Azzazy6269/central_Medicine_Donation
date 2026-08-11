@@ -4,13 +4,13 @@ const cors = require('cors');
 const morgan = require('morgan');
 const { xss } = require('express-xss-sanitizer');
 const hpp = require('hpp');
-const authRoutes = require('./routes/auth.route');
-const adminRoutes = require('./routes/admin.route');
+const authRoutes = require('./src/routes/auth.route');
+const adminRoutes = require('./src/routes/admin.route');
 
 
-const errorHandler = require('./middlewares/errorHandler');
+const errorHandler = require('./src/middlewares/errorHandler');
 const HttpError = require('./utils/httpError');
-const limiter = require('./middlewares/rateLimiter');
+const limiter = require('./src/middlewares/rateLimiter');
 
 
 const app = express();
