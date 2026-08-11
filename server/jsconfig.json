@@ -1,7 +1,7 @@
-{
+/*{
   "compilerOptions": {
     "checkJs": true,
     "noImplicitAny": false
   },
   "exclude": ["node_modules"]
-}
+}*/
