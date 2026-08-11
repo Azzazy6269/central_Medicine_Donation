@@ -18,3 +18,7 @@ in development it logs all errors in console and add error.stack to the error bu
 * Implemented rateLimiter to prevent attacks like DOS and DDOS using `express-rate-limit`
 
 * Used ESlint and jsconfig to discover undefined Variables, unused Var, wrong num of params and formatting bugs
+
+* Used zod to validate requests data
+
+* Implemented auth and admin modules using jwt and bcrypt packages. Donor and Hospital can register new accounts via same endpoint while admin must be registered via another authenticated endpoint and the creator must have Admin role

@@ -17,6 +17,14 @@ class AdminController {
       data: result,
     });
   }
+
+  async getAllUsers(req, res) {
+    const result = await adminService.getAllUsers();
+    res.status(200).json({
+      message: 'Users retrieved successfully',
+      data: result,
+    });
+  }
 }
 
 module.exports = new AdminController();

@@ -10,7 +10,8 @@ class AuthController {
   }
 
   async login(req, res) {
-    const result = await authService.login(req.body);
+    const { email, password } = req.body;
+    const result = await authService.login(email, password);
     res.status(200).json({
       message: 'Login successful',
       data: result,

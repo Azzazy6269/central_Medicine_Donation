@@ -6,7 +6,7 @@ const HttpError = require('../utils/httpError');
 function generateToken(userId, role) {
   return jwt.sign(
     { userId, role },
-    process.env.JWT_SECRET || 'fallback_secret_key',
+    process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 }
@@ -49,10 +49,18 @@ class AuthService {
         role: role,
         isActive,
       },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        city: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+      },
     });
 
-    const token = generateToken(user.id, user.role);
-    return { user, token };
+    return { user };
   }
 
   async login(email, password) {

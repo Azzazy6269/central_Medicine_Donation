@@ -1,19 +1,12 @@
 const { PrismaClient } = require('@prisma/client');
 const { PrismaMariaDb } = require('@prisma/adapter-mariadb');
-const mariadb = require('mariadb');
 
 const dbUrl = process.env.DATABASE_URL;
-//console.log(dbUrl)
 if (!dbUrl) {
   throw new Error('DATABASE_URL is not defined in environment variables');
 }
 
-console.log('Connecting to database with URL:', dbUrl);
-const pool = mariadb.createPool({
-  connectionString: dbUrl,
-});
-
-const adapter = new PrismaMariaDb(pool);
+const adapter = new PrismaMariaDb(dbUrl);
 
 const globalForPrisma = global;
 

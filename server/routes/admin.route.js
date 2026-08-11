@@ -15,4 +15,7 @@ router.post('/create-admin', validate(createAdminSchema), asyncHandler(adminCont
 // api/admin/approve-user/:userId
 router.patch('/approve-user/:userId', validate(approveUserSchema), asyncHandler(adminController.approveUser));
 
+// api/admin/get-all-users
+router.get('/get-all-users', asyncHandler(adminController.getAllUsers));
+
 module.exports = router;

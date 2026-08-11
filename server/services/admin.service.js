@@ -60,6 +60,21 @@ class AdminService {
 
     return updatedUser;
   }
+
+  async getAllUsers() {
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        city: true,
+        role: true,
+        isActive: true,
+        createdAt: true,
+      },
+    });
+    return users;
+  }
 }
 
 module.exports = new AdminService();
