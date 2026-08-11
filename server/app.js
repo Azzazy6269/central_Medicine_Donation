@@ -9,7 +9,6 @@ const errorHandler = require('./middlewares/errorHandler');
 const HttpError = require('./utils/httpError');
 const limiter = require('./middlewares/rateLimiter');
 
-const authRoutes = require('./routes/auth.routes');
 
 const app = express();
 
@@ -29,7 +28,6 @@ app.use(express.json());
 app.use(xss());
 app.use(hpp());
 
-app.use('/api/auth', authRoutes);
 
 app.use((req, res, next) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));

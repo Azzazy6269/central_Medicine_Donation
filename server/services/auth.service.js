@@ -19,14 +19,23 @@ async register(data) {
     throw new HttpError(400, 'Cannot self-register as Admin.');
   }
 
+  if (role === 'DONOR' && (!nationalId || nationalId.length !== 14)) {
+      throw new HttpError(400, 'National ID is required for DONOR registration');
+  }
+
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
     throw new HttpError(400, 'Email already in use.');
   }
 
-  const userRole = role === 'HOSPITAL' ? 'HOSPITAL' : 'DONOR';
-  
-  const isActive = userRole === 'DONOR'; 
+  if (role === 'DONOR' && nationalId) {
+      const existingNationalId = await prisma.user.findUnique({ where: { nationalId } });
+      if (existingNationalId) {
+        throw new HttpError(400, 'User with this National ID already exists');
+      }
+  }
+    
+  const isActive = role === 'DONOR'; 
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -36,8 +45,8 @@ async register(data) {
       email,
       password: hashedPassword,
       city,
-      nationalId: userRole === 'DONOR' ? nationalId : null,
-      role: userRole,
+      nationalId: role === 'DONOR' ? nationalId : null,
+      role: role,
       isActive,
     },
   });
