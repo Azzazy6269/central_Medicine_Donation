@@ -22,3 +22,6 @@ in development it logs all errors in console and add error.stack to the error bu
 * Used zod to validate requests data
 
 * Implemented auth and admin modules using jwt and bcrypt packages. Donor and Hospital can register new accounts via same endpoint while admin must be registered via another authenticated endpoint and the creator must have Admin role
+
+* Used nodemailer to implement email service
+
