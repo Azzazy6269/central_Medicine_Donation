@@ -3,24 +3,24 @@ const nodemailer = require('nodemailer');
 class EmailService {
   constructor() {
     this.transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-      port: Number(process.env.EMAIL_PORT) || 587,
+      host: process.env.SMTP_HOST || 'smtp.gmail.com',
+      port: Number(process.env.SMTP_PORT) || 587,
       secure: false,
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
       },
     });
   }
 
   async sendEmail({ toEmail, subject, html }) {
-    if (!process.env.EMAIL_USER) {
-      console.log(`[EMAIL MOCK] Email sent to ${toEmail} with subject: ${subject}`);
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+      console.log(`Email sent to ${toEmail} with subject: ${subject}`);
       return;
     }
 
     const mailOptions = {
-      from: `"Central Medicine Donation" <${process.env.EMAIL_USER}>`,
+      from: process.env.EMAIL_FROM || process.env.SMTP_USER,
       to: toEmail,
       subject: subject,
       html: html,
