@@ -25,4 +25,5 @@ in development it logs all errors in console and add error.stack to the error bu
 
 * Used nodemailer to implement email service
 
-* Implemented donation module. used transction in donation logic so that if accepted medicine was saved in donation table and failed to be saved in stock table it will fail in both tables 
+* Implemented donation module. used transction in donation logic so that if accepted medicine was saved in donation table and failed to be saved in stock table it will fail in both tables. errors in sending emails will not affect the flow.
+
