@@ -6,7 +6,7 @@ class GeneticMatchingEngine {
   }
 
   // 1. calculate fitness score for a given chromosome (distribution plan)
-  calculateFitness(chromosome, stocksMap, requestsMap) {
+  calculateFitness(chromosome, stocksMap, requestsMap, distanceMap) {
     let totalScore = 0;
 
     for (const gene of chromosome) {
@@ -15,30 +15,32 @@ class GeneticMatchingEngine {
 
       if (!stock || !request) continue;
 
-      //  FEFO Score
-      const daysToExpiry = (new Date(stock.expirationDate) - new Date()) / (1000 * 60 * 60 * 24);
-      const fefoScore = daysToExpiry <= 180 ? (180 - daysToExpiry) / 180 : 0.1;
+      const routeKey = `${stock.city.toLowerCase()}_${request.hospitalCity.toLowerCase()}`;
+      const distanceKm = distanceMap.get(routeKey) ?? 500;
 
-      //  City Match Score
-      const cityScore = stock.city.toLowerCase() === request.hospitalCity.toLowerCase() ? 1.0 : 0.2;
+      const distanceScore = 1 / (1 + distanceKm / 50);
 
-      //  Urgency Score
-      let urgencyScore = 0.3;
-      if (request.urgency === 'CRITICAL') urgencyScore = 1.0;
-      else if (request.urgency === 'HIGH') urgencyScore = 0.7;
+      const daysToExpiry = Math.max(
+        1,
+        (new Date(stock.expirationDate) - new Date()) / (1000 * 60 * 60 * 24)
+      );
+      const expiryScore = 1 / (1 + daysToExpiry / 30);
 
-      //  Quantity Fulfillment Score
-      const quantityScore = Math.min(gene.allocatedQuantity / request.requestedQuantity, 1.0);
+      const fulfillmentRatio = Math.min(
+        gene.allocatedQuantity / request.requestedQuantity,
+        1.0
+      );
 
-      // equation
       const geneFitness =
-        fefoScore * 0.35 +
-        cityScore * 0.25 +
-        urgencyScore * 0.25 +
-        quantityScore * 0.15;
+        fulfillmentRatio * 0.4 +
+        distanceScore * 0.35 +
+        expiryScore * 0.25;      
 
       totalScore += geneFitness;
     }
+
+    const fulfilledRequestsCount = new Set(chromosome.map((g) => g.requestId)).size;
+    totalScore += fulfilledRequestsCount * 2.0;
 
     return totalScore;
   }
@@ -87,7 +89,7 @@ class GeneticMatchingEngine {
   }
 
   // 3.run genetic algorithm to find the best distribution plan
-  run(requests, availableStocks) {
+  run(requests, availableStocks, distanceMap) {
     if (!requests.length || !availableStocks.length) return [];
 
     const stocksMap = new Map(availableStocks.map((s) => [s.id, s]));
@@ -99,8 +101,8 @@ class GeneticMatchingEngine {
       //evaluate Fitness Scores for the current population
       population.sort(
         (a, b) =>
-          this.calculateFitness(b, stocksMap, requestsMap) -
-          this.calculateFitness(a, stocksMap, requestsMap)
+          this.calculateFitness(b, stocksMap, requestsMap, distanceMap) -
+          this.calculateFitness(a, stocksMap, requestsMap, distanceMap)
       );
 
       // keep the top half of the population for the next generation
@@ -135,8 +137,8 @@ class GeneticMatchingEngine {
     // return chromosome with highest Fitness Score
     population.sort(
       (a, b) =>
-        this.calculateFitness(b, stocksMap, requestsMap) -
-        this.calculateFitness(a, stocksMap, requestsMap)
+        this.calculateFitness(b, stocksMap, requestsMap, distanceMap) -
+        this.calculateFitness(a, stocksMap, requestsMap, distanceMap)
     );
 
     return population[0] || [];
