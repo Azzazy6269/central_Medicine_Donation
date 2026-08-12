@@ -18,7 +18,7 @@ class GeneticMatchingEngine {
       const routeKey = `${stock.city.toLowerCase()}_${request.hospitalCity.toLowerCase()}`;
       const distanceKm = distanceMap.get(routeKey) ?? 500;
 
-      const distanceScore = 1 / (1 + distanceKm / 50);
+      const distanceScore = 1 / (1 + distanceKm / 100);
 
       const daysToExpiry = Math.max(
         1,
