@@ -29,3 +29,4 @@ in development it logs all errors in console and add error.stack to the error bu
 
 * Implemented stock module to get all stock data by queries and to get summaries.
 
+* applied genetic algorithm to distribute medicine over hospitals.

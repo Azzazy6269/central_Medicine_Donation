@@ -8,7 +8,7 @@ const authRoutes = require('./routes/auth.route');
 const adminRoutes = require('./routes/admin.route');
 const donationRoutes = require('./routes/donation.route');
 const stockRoutes = require('./routes/stock.route');
-const requestRoutes = require('./routes/request.routes');
+const requestRoutes = require('./routes/request.route');
 
 const errorHandler = require('./middlewares/errorHandler');
 const HttpError = require('../utils/httpError');

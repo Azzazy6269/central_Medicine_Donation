@@ -1,6 +1,6 @@
-const { prisma } = require('../config/db');
+const { prisma } = require('../../config/db');
 const geneticEngine = require('./genetic.service');
-const HttpError = require('../utils/httpError');
+const HttpError = require('../../utils/httpError');
 
 class RequestService {
   async createRequest(hospitalId, data) {
@@ -38,31 +38,6 @@ class RequestService {
       );
     }
 
-    const hospitalCities = [...new Set(pendingRequests.map((r) => r.hospitalCity))];
-    const stockCities = [...new Set(availableStocks.map((s) => s.city))];
-
-    const distanceRecords = await prisma.distanceMatrix.findMany({
-    where: {
-        OR: [
-        {
-            fromCity: { in: stockCities },
-            toCity: { in: hospitalCities },
-        },
-        {
-            fromCity: { in: hospitalCities },
-            toCity: { in: stockCities },
-        },
-        ],
-    },
-    });
-    const distanceMap = new Map();
-    distanceRecords.forEach((d) => {
-      const key = `${d.fromCity.toLowerCase()}_${d.toCity.toLowerCase()}`;
-      distanceMap.set(key, d.distanceKm);
-      const reverseKey = `${d.toCity.toLowerCase()}_${d.fromCity.toLowerCase()}`;
-      distanceMap.set(reverseKey, d.distanceKm);
-    });
-
     const availableStocks = await prisma.stock.findMany({
       where: {
         availableQuantity: { gt: 0 },
@@ -73,6 +48,32 @@ class RequestService {
     if (availableStocks.length === 0) {
       return { message: 'No available stock to fulfill requests.', allocatedMatches: [] };
     }
+
+    const hospitalCities = [...new Set(pendingRequests.map((r) => r.hospitalCity))];
+    const stockCities = [...new Set(availableStocks.map((s) => s.city))];
+
+    const distanceRecords = await prisma.distanceMatrix.findMany({
+      where: {
+        OR: [
+          {
+            fromCity: { in: stockCities },
+            toCity: { in: hospitalCities },
+          },
+          {
+            fromCity: { in: hospitalCities },
+            toCity: { in: stockCities },
+          },
+        ],
+      },
+    });
+
+    const distanceMap = new Map();
+    distanceRecords.forEach((d) => {
+      const key = `${d.fromCity.toLowerCase()}_${d.toCity.toLowerCase()}`;
+      distanceMap.set(key, d.distanceKm);
+      const reverseKey = `${d.toCity.toLowerCase()}_${d.fromCity.toLowerCase()}`;
+      distanceMap.set(reverseKey, d.distanceKm);
+    });
 
     const bestAllocationPlan = geneticEngine.run(
       pendingRequests,

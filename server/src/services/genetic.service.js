@@ -1,11 +1,40 @@
 class GeneticMatchingEngine {
   constructor(options = {}) {
-    this.populationSize = options.populationSize || 30;
-    this.generations = options.generations || 50;
-    this.mutationRate = options.mutationRate || 0.1;
+    this.populationSize = options.populationSize || 40;
+    this.generations = options.generations || 60;
+    this.mutationRate = options.mutationRate || 0.15;
   }
 
-  // 1. calculate fitness score for a given chromosome (distribution plan)
+  repairChromosome(chromosome, availableStocks, requests) {
+    const stockLimits = new Map(availableStocks.map((s) => [s.id, s.availableQuantity]));
+    const requestLimits = new Map(requests.map((r) => [r.id, r.requestedQuantity]));
+
+    const repaired = [];
+
+    for (const gene of chromosome) {
+      const currentStockAvail = stockLimits.get(gene.stockId) || 0;
+      const currentReqNeeded = requestLimits.get(gene.requestId) || 0;
+
+      if (currentStockAvail <= 0 || currentReqNeeded <= 0) continue;
+
+      const maxPossible = Math.min(gene.allocatedQuantity, currentStockAvail, currentReqNeeded);
+
+      if (maxPossible > 0) {
+        repaired.push({
+          requestId: gene.requestId,
+          stockId: gene.stockId,
+          allocatedQuantity: maxPossible,
+        });
+
+        stockLimits.set(gene.stockId, currentStockAvail - maxPossible);
+        requestLimits.set(gene.requestId, currentReqNeeded - maxPossible);
+      }
+    }
+
+    return repaired;
+  }
+
+  // Fitness Score
   calculateFitness(chromosome, stocksMap, requestsMap, distanceMap) {
     let totalScore = 0;
 
@@ -15,10 +44,11 @@ class GeneticMatchingEngine {
 
       if (!stock || !request) continue;
 
-      const routeKey = `${stock.city.toLowerCase()}_${request.hospitalCity.toLowerCase()}`;
+      const stockCity = (stock.city || '').toLowerCase();
+      const hospitalCity = (request.hospitalCity || '').toLowerCase();
+      const routeKey = `${stockCity}_${hospitalCity}`;
       const distanceKm = distanceMap.get(routeKey) ?? 500;
-
-      const distanceScore = 1 / (1 + distanceKm / 100);
+      const distanceScore = 1 / (1 + distanceKm / 50);
 
       const daysToExpiry = Math.max(
         1,
@@ -26,69 +56,72 @@ class GeneticMatchingEngine {
       );
       const expiryScore = 1 / (1 + daysToExpiry / 30);
 
-      const fulfillmentRatio = Math.min(
-        gene.allocatedQuantity / request.requestedQuantity,
-        1.0
-      );
+      const fulfillmentRatio = Math.min(gene.allocatedQuantity / request.requestedQuantity, 1.0);
 
       const geneFitness =
         fulfillmentRatio * 0.4 +
         distanceScore * 0.35 +
-        expiryScore * 0.25;      
+        expiryScore * 0.25;
 
       totalScore += geneFitness;
     }
 
     const fulfilledRequestsCount = new Set(chromosome.map((g) => g.requestId)).size;
-    totalScore += fulfilledRequestsCount * 2.0;
+    totalScore += fulfilledRequestsCount * 3.0;
 
     return totalScore;
   }
 
-  // 2. create initial population of distribution plans (chromosomes)
   generateInitialPopulation(requests, availableStocks) {
     const population = [];
 
     for (let i = 0; i < this.populationSize; i++) {
-      const chromosome = [];
-      // copy of available stocks to track remaining quantities for this chromosome
+      let chromosome = [];
       const tempStockQuantities = new Map(availableStocks.map((s) => [s.id, s.availableQuantity]));
+      const tempRequestQuantities = new Map(requests.map((r) => [r.id, r.requestedQuantity]));
 
-      for (const req of requests) {
-        // look for matching stocks based on medicine name and dosage
-        const matchingStocks = availableStocks.filter(
-          (s) =>
-            s.medicineName.toLowerCase() === req.medicineName.toLowerCase() &&
-            s.dosage.toLowerCase() === req.dosage.toLowerCase() &&
-            (tempStockQuantities.get(s.id) || 0) > 0
-        );
+      const shuffledRequests = [...requests].sort(() => Math.random() - 0.5);
 
-        if (matchingStocks.length === 0) continue;
+      for (const req of shuffledRequests) {
+        let needed = tempRequestQuantities.get(req.id);
 
-        // select a random stock from the matching stocks
-        const randomStock = matchingStocks[Math.floor(Math.random() * matchingStocks.length)];
-        const stockAvail = tempStockQuantities.get(randomStock.id);
+        let matchingStocks = availableStocks
+          .filter(
+            (s) =>
+              s.medicineName?.toLowerCase() === req.medicineName?.toLowerCase() &&
+              (tempStockQuantities.get(s.id) || 0) > 0
+          )
+          .sort(() => Math.random() - 0.5);
 
-        const allocateQty = Math.min(req.requestedQuantity, stockAvail);
+        for (const stock of matchingStocks) {
+          if (needed <= 0) break;
 
-        if (allocateQty > 0) {
-          chromosome.push({
-            requestId: req.id,
-            stockId: randomStock.id,
-            allocatedQuantity: allocateQty,
-          });
+          const stockAvail = tempStockQuantities.get(stock.id) || 0;
+          if (stockAvail <= 0) continue;
 
-          tempStockQuantities.set(randomStock.id, stockAvail - allocateQty);
+          const allocateQty = Math.min(needed, stockAvail);
+
+          if (allocateQty > 0) {
+            chromosome.push({
+              requestId: req.id,
+              stockId: stock.id,
+              allocatedQuantity: allocateQty,
+            });
+
+            needed -= allocateQty;
+            tempStockQuantities.set(stock.id, stockAvail - allocateQty);
+            tempRequestQuantities.set(req.id, needed);
+          }
         }
       }
 
+      chromosome = this.repairChromosome(chromosome, availableStocks, requests);
       population.push(chromosome);
     }
 
     return population;
   }
 
-  // 3.run genetic algorithm to find the best distribution plan
   run(requests, availableStocks, distanceMap) {
     if (!requests.length || !availableStocks.length) return [];
 
@@ -98,35 +131,34 @@ class GeneticMatchingEngine {
     let population = this.generateInitialPopulation(requests, availableStocks);
 
     for (let gen = 0; gen < this.generations; gen++) {
-      //evaluate Fitness Scores for the current population
       population.sort(
         (a, b) =>
           this.calculateFitness(b, stocksMap, requestsMap, distanceMap) -
           this.calculateFitness(a, stocksMap, requestsMap, distanceMap)
       );
 
-      // keep the top half of the population for the next generation
       const halfSize = Math.floor(this.populationSize / 2);
       const newPopulation = population.slice(0, halfSize);
 
-      // Crossover & Mutation (to generate the next generation)
       while (newPopulation.length < this.populationSize) {
         const parentA = newPopulation[Math.floor(Math.random() * halfSize)];
         const parentB = newPopulation[Math.floor(Math.random() * halfSize)];
 
         // Crossover
-        const child = parentA.slice(0, Math.floor(parentA.length / 2)).concat(
-          parentB.slice(Math.floor(parentB.length / 2))
-        );
+        let child = (parentA || [])
+          .slice(0, Math.floor((parentA || []).length / 2))
+          .concat((parentB || []).slice(Math.floor((parentB || []).length / 2)));
 
-        // Mutation (modifying allocated quantities slightly)
+        // Mutation
         if (Math.random() < this.mutationRate && child.length > 0) {
           const randomIndex = Math.floor(Math.random() * child.length);
-          child[randomIndex].allocatedQuantity = Math.max(
-            1,
-            child[randomIndex].allocatedQuantity + (Math.random() > 0.5 ? 1 : -1)
-          );
+          child[randomIndex].allocatedQuantity += Math.random() > 0.5 ? 2 : -2;
+          if (child[randomIndex].allocatedQuantity <= 0) {
+            child[randomIndex].allocatedQuantity = 1;
+          }
         }
+
+        child = this.repairChromosome(child, availableStocks, requests);
 
         newPopulation.push(child);
       }
@@ -134,7 +166,6 @@ class GeneticMatchingEngine {
       population = newPopulation;
     }
 
-    // return chromosome with highest Fitness Score
     population.sort(
       (a, b) =>
         this.calculateFitness(b, stocksMap, requestsMap, distanceMap) -
