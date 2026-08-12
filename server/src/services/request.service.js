@@ -38,7 +38,23 @@ class RequestService {
       );
     }
 
-    const distanceRecords = await prisma.distanceMatrix.findMany();
+    const hospitalCities = [...new Set(pendingRequests.map((r) => r.hospitalCity))];
+    const stockCities = [...new Set(availableStocks.map((s) => s.city))];
+
+    const distanceRecords = await prisma.distanceMatrix.findMany({
+    where: {
+        OR: [
+        {
+            fromCity: { in: stockCities },
+            toCity: { in: hospitalCities },
+        },
+        {
+            fromCity: { in: hospitalCities },
+            toCity: { in: stockCities },
+        },
+        ],
+    },
+    });
     const distanceMap = new Map();
     distanceRecords.forEach((d) => {
       const key = `${d.fromCity.toLowerCase()}_${d.toCity.toLowerCase()}`;

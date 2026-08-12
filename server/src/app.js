@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth.route');
 const adminRoutes = require('./routes/admin.route');
 const donationRoutes = require('./routes/donation.route');
 const stockRoutes = require('./routes/stock.route');
+const requestRoutes = require('./routes/request.routes');
 
 const errorHandler = require('./middlewares/errorHandler');
 const HttpError = require('../utils/httpError');
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/donation', donationRoutes);
 app.use('/api/stock', stockRoutes);
+app.use('/api/requests', requestRoutes);
 app.use((req, res, next) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 });
