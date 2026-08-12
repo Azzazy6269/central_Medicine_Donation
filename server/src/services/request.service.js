@@ -93,12 +93,22 @@ class RequestService {
         const routeKey = `${stock.city.toLowerCase()}_${req.hospitalCity.toLowerCase()}`;
         const actualDistance = distanceMap.get(routeKey) ?? 0;
 
-        await tx.stock.update({
-          where: { id: stock.id },
+        const stockUpdateResult = await tx.stock.updateMany({
+          where: {
+            id: stock.id,
+            availableQuantity: { gte: match.allocatedQuantity },
+          },
           data: {
             availableQuantity: { decrement: match.allocatedQuantity },
           },
         });
+
+        if (stockUpdateResult.count === 0) {
+          throw new HttpError(
+            409,
+            `Insufficient stock for stock ID ${stock.id} while applying allocation.`
+          );
+        }
 
         const isFullyFulfilled = match.allocatedQuantity >= req.requestedQuantity;
         await tx.request.update({

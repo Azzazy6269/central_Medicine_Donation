@@ -59,15 +59,12 @@ class GeneticMatchingEngine {
       const fulfillmentRatio = Math.min(gene.allocatedQuantity / request.requestedQuantity, 1.0);
 
       const geneFitness =
-        fulfillmentRatio * 0.4 +
-        distanceScore * 0.35 +
-        expiryScore * 0.25;
+        distanceScore * 0.4 +
+        expiryScore * 0.35+
+        fulfillmentRatio * 0.25;
 
       totalScore += geneFitness;
     }
-
-    const fulfilledRequestsCount = new Set(chromosome.map((g) => g.requestId)).size;
-    totalScore += fulfilledRequestsCount * 3.0;
 
     return totalScore;
   }
@@ -147,7 +144,8 @@ class GeneticMatchingEngine {
         // Crossover
         let child = (parentA || [])
           .slice(0, Math.floor((parentA || []).length / 2))
-          .concat((parentB || []).slice(Math.floor((parentB || []).length / 2)));
+          .concat((parentB || []).slice(Math.floor((parentB || []).length / 2)))
+          .map((gene) => ({ ...gene })); // clone genes so mutation never mutates parent/elite objects by reference
 
         // Mutation
         if (Math.random() < this.mutationRate && child.length > 0) {
