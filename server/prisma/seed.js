@@ -113,7 +113,7 @@ async function main() {
   const stockItems = [
     {
       donorId: donorCairo.id,
-      medicineName: 'Panadol Extra',
+      medicineName: 'Panadol Flu',
       dosage: '500mg',
       quantity: 100,
       city: 'Cairo',
