@@ -7,7 +7,7 @@ const createRequestSchema = z.object({
     patientStatus: z.enum(['EMERGENCY', 'ROUTINE'], {
       errorMap: () => ({ message: 'patientStatus must be EMERGENCY or ROUTINE' }),
     }),
-    hospitalCity: z.string().optional(),
+    hospitalCity: z.string().min(2, 'Hospital city is required'),
   }),
 });
 
