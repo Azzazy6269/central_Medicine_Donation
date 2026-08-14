@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { Send } from 'lucide-react';
+import { Send, MapPin } from 'lucide-react';
 import clsx from 'clsx';
 import FormField from '../common/FormField';
 import ErrorState from '../common/ErrorState';
+import { useAuth } from '../../context/AuthContext';
 
 const initialForm = {
   medicineName: '',
   requestedQuantity: '',
   patientStatus: 'ROUTINE',
-  hospitalCity: '',
 };
 
 export default function RequestForm({ onSubmit, submitting }) {
+  const { user } = useAuth();
   const [form, setForm] = useState(initialForm);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -25,7 +26,6 @@ export default function RequestForm({ onSubmit, submitting }) {
   const validate = () => {
     const errs = {};
     if (form.medicineName.trim().length < 2) errs.medicineName = 'Medicine name is required';
-    if(form.hospitalCity.trim().length < 2) errs.hospitalCity = 'Hospital city must be at least 2 characters';
     if (!form.requestedQuantity || Number(form.requestedQuantity) <= 0)
       errs.requestedQuantity = 'Quantity must be greater than 0';
     setFieldErrors(errs);
@@ -41,7 +41,7 @@ export default function RequestForm({ onSubmit, submitting }) {
         medicineName: form.medicineName,
         requestedQuantity: Number(form.requestedQuantity),
         patientStatus: form.patientStatus,
-        hospitalCity: form.hospitalCity,
+        hospitalCity: user.city,
       };
       await onSubmit(payload);
       setForm(initialForm);
@@ -78,15 +78,14 @@ export default function RequestForm({ onSubmit, submitting }) {
         </FormField>
       </div>
 
-      <FormField label="Hospital city" error={fieldErrors.hospitalCity}>
-        <input
-          name="hospitalCity"
-          value={form.hospitalCity}
-          onChange={handleChange}
-          className="field-input"
-          placeholder="Tanta"
-        />
-      </FormField>
+      <div>
+        <span className="field-label">Requesting for</span>
+        <div className="field-input flex items-center gap-2 bg-black/[0.02] text-muted cursor-not-allowed">
+          <MapPin size={15} className="text-primary shrink-0" />
+          {user.city}
+        </div>
+        <p className="field-hint">Taken from your hospital account — contact an admin to change it.</p>
+      </div>
 
       <div>
         <span className="field-label">Patient status</span>

@@ -31,6 +31,7 @@ export default function DonorPage() {
 
   useEffect(() => {
     fetchDonations();
+    console.log(user);
   }, [fetchDonations]);
 
   const handleCreate = async (payload) => {

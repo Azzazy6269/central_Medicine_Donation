@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { PackagePlus } from 'lucide-react';
 import FormField from '../common/FormField';
 import ErrorState from '../common/ErrorState';
+import { useAuth } from '../../context/AuthContext';
 
-const initialForm = {
+const buildInitialForm = (city) => ({
   medicineName: '',
   dosage: '',
   quantity: '',
@@ -11,11 +12,12 @@ const initialForm = {
   isOpened: false,
   storageConditionOk: true,
   storageRequirement: 'ROOM_TEMP',
-  centerCity: '',
-};
+  centerCity: city || '',
+});
 
 export default function DonationForm({ onSubmit, submitting }) {
-  const [form, setForm] = useState(initialForm);
+  const { user } = useAuth();
+  const [form, setForm] = useState(() => buildInitialForm(user?.city));
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
 
@@ -47,7 +49,7 @@ export default function DonationForm({ onSubmit, submitting }) {
         expirationDate: new Date(form.expirationDate).toISOString(),
       };
       await onSubmit(payload);
-      setForm(initialForm);
+      setForm(buildInitialForm(user?.city));
     } catch (err) {
       setFormError(err.message);
     }
@@ -116,7 +118,11 @@ export default function DonationForm({ onSubmit, submitting }) {
           </select>
         </FormField>
 
-        <FormField label="Drop-off center city" error={fieldErrors.centerCity}>
+        <FormField
+          label="Drop-off center city"
+          error={fieldErrors.centerCity}
+          hint="Defaults to your registered city — change it if you're dropping off elsewhere"
+        >
           <input
             name="centerCity"
             value={form.centerCity}

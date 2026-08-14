@@ -31,6 +31,7 @@ export default function HospitalPage() {
 
   useEffect(() => {
     fetchRequests();
+    console.log(user);
   }, [fetchRequests]);
 
   const handleCreate = async (payload) => {

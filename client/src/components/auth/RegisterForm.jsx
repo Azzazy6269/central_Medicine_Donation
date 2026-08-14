@@ -46,7 +46,7 @@ export default function RegisterForm({ onSubmit, submitting }) {
     if (!validate()) return;
     try {
       const payload = { ...form };
-      if (!payload.nationalId.trim()) delete payload.nationalId;
+      if (payload.role !== 'DONOR' || !payload.nationalId.trim()) delete payload.nationalId;
       await onSubmit(payload);
     } catch (err) {
       setFormError(err.message);
@@ -126,15 +126,17 @@ export default function RegisterForm({ onSubmit, submitting }) {
         />
       </FormField>
 
-      <FormField label="National ID (optional)">
-        <input
-          name="nationalId"
-          value={form.nationalId}
-          onChange={handleChange}
-          className="field-input"
-          placeholder="29901234567890"
-        />
-      </FormField>
+      {form.role === 'DONOR' && (
+        <FormField label="National ID">
+          <input
+            name="nationalId"
+            value={form.nationalId}
+            onChange={handleChange}
+            className="field-input"
+            placeholder="29901234567890"
+          />
+        </FormField>
+      )}
 
       <button type="submit" disabled={submitting} className="btn-primary w-full mt-2">
         <UserPlus size={16} />
